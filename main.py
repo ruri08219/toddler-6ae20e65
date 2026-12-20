@@ -19,12 +19,28 @@ LINE = (
 )
 
 
+def check_gate(line: str) -> None:
+    """Fail loudly if the line would not pass the sealed gate."""
+    if not 1 <= len(line) <= 120:
+        raise ValueError(f"line is {len(line)} chars, gate allows 1-120")
+    if not line.strip():
+        raise ValueError("line is only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must stay truly one line")
+
+
 def main() -> int:
+    check_gate(LINE)
     out_dir = sys.argv[1] if len(sys.argv) > 1 else "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(LINE + "\n")
+    with open(path, encoding="utf-8") as fh:
+        written = fh.read().rstrip("\n")
+    if written != LINE:
+        raise ValueError("read-back does not match the entry line")
+    check_gate(written)
     return 0
 
 
